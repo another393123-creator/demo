@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Heroica - Premium Legal Cannabis</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- Age Verification Modal -->
+    <div id="age-verification" class="modal">
+        <div class="modal-content">
+            <div class="verification-logo">
+                <h1>HEROICA</h1>
+            </div>
+            <h2>Age Verification</h2>
+            <p>You must be 18 years or older to enter this site</p>
+            <div class="verification-buttons">
+                <button id="age-yes" class="btn-primary">I am 18 or older</button>
+                <button id="age-no" class="btn-secondary">I am under 18</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Content (hidden until age verification) -->
+    <div id="main-content" class="hidden">
+        <!-- Hero Section with Full-Screen Spline Background -->
+        <section id="hero" class="hero-section">
+            <div class="spline-container">
+                <iframe src='https://my.spline.design/thestrangeworld-wV6P0TNkskZaQ7lOdbk3XSSV/' frameborder='0' width='100%' height='100%'></iframe>
+            </div>
+            <div class="hero-content">
+                <h1 class="hero-title">HEROICA</h1>
+                <p class="hero-subtitle">Premium Legal Cannabis</p>
+            </div>
+            <div class="scroll-indicator">
+                <span>Scroll to explore</span>
+                <div class="scroll-arrow"></div>
+            </div>
+        </section>
+
+        <!-- News Section -->
+        <section id="news" class="news-section">
+            <style>
+                /* News Section Styles */
+                .news-section {
+                    padding: 6rem 0 4rem;
+                    background: radial-gradient(1200px 600px at 20% -10%, rgba(255,255,255,0.06), transparent 60%),
+                                radial-gradient(900px 500px at 100% 0%, rgba(255,255,255,0.04), transparent 60%),
+                                linear-gradient(135deg, #0a0a0a 0%, #141414 100%);
+                    border-bottom: 1px solid rgba(255,255,255,0.08);
+                }
+                .news-section .section-title { text-align: center; font-weight: 200; letter-spacing: 2px; }
+                .news-filters { display: flex; gap: .5rem; justify-content: center; margin: 1.25rem 0 2rem; flex-wrap: wrap; }
+                .news-chip { padding: .45rem .9rem; border-radius: 999px; border: 1px solid rgba(255,255,255,0.2); background: rgba(255,255,255,0.06); color: #fff; cursor: pointer; font-size: .85rem; }
+                .news-chip:hover { background: rgba(255,255,255,0.12); }
+                .news-chip.selected { background: rgba(255,255,255,0.25); border-color: rgba(255,255,255,0.35); }
+
+                .news-viewport { position: relative; }
+                .news-rail {
+                    display: grid;
+                    grid-auto-flow: column;
+                    grid-auto-columns: minmax(280px, 360px);
+                    gap: 1.25rem;
+                    overflow-x: auto;
+                    padding: .5rem 3.5rem; /* leave room for nav */
+                    scroll-snap-type: x mandatory;
+                    scroll-behavior: smooth;
+                    -webkit-overflow-scrolling: touch;
+                }
+                .news-rail::-webkit-scrollbar { height: 8px; }
+                .news-rail::-webkit-scrollbar-track { background: rgba(255,255,255,0.06); }
+                .news-rail::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.2); border-radius: 4px; }
+
+                .news-card {
+                    position: relative;
+                    height: 220px;
+                    border-radius: 14px;
+                    overflow: hidden;
+                    border: 1px solid rgba(255,255,255,0.12);
+                    background: #151515;
+                    color: #fff;
+                    text-decoration: none;
+                    scroll-snap-align: start;
+                    transform: translateY(12px) scale(.98);
+                    opacity: 0;
+                    transition: transform .4s ease, opacity .4s ease, box-shadow .2s ease;
+                    will-change: transform;
+                    perspective: 800px;
+                }
+                .news-card.visible { transform: translateY(0) scale(1); opacity: 1; }
+                .news-card:hover { box-shadow: 0 18px 40px rgba(0,0,0,.45); }
+                .news-bg { position: absolute; inset: 0; background-size: cover; background-position: center; filter: saturate(110%); transform: scale(1.02); }
+                .news-gradient { position: absolute; inset: 0; background: linear-gradient(to top, rgba(0,0,0,.65), rgba(0,0,0,.25) 50%, rgba(0,0,0,0)); }
+                .news-overlay { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: flex-end; padding: 1rem; gap: .35rem; }
+                .news-source { align-self: flex-start; padding: .25rem .6rem; border-radius: 999px; font-size: .75rem; letter-spacing: .4px; border: 1px solid rgba(255,255,255,0.35); background: rgba(0,0,0,0.35); }
+                .news-source.forbes { border-color: #00dc82; }
+                .news-source.wsj { border-color: #9db2bd; }
+                .news-source.reuters { border-color: #f48c06; }
+                .news-title { font-size: 1.05rem; font-weight: 300; line-height: 1.35; text-shadow: 0 2px 12px rgba(0,0,0,.6); }
+                .news-meta { opacity: .8; font-size: .85rem; }
+
+                .news-nav { position: absolute; top: 50%; transform: translateY(-50%); width: 38px; height: 38px; border-radius: 50%; border: 1px solid rgba(255,255,255,0.25); background: rgba(255,255,255,0.06); color: #fff; display: grid; place-items: center; cursor: pointer; backdrop-filter: blur(8px); }
+                .news-nav:hover { background: rgba(255,255,255,0.12); }
+                .news-nav.prev { left: 10px; }
+                .news-nav.next { right: 10px; }
+
+                @media (max-width: 768px) {
+                    .news-rail { padding: .5rem 2.5rem; grid-auto-columns: minmax(240px, 85%); }
+                }
+            </style>
+            <div class="container">
+                <h2 class="section-title">Cannabis in the News</h2>
+                <div class="news-filters">
+                    <button class="news-chip selected" data-source="">All</button>
+                    <button class="news-chip" data-source="forbes">Forbes</button>
+                    <button class="news-chip" data-source="wsj">Wall Street Journal</button>
+                    <button class="news-chip" data-source="reuters">Reuters</button>
+                </div>
+                <div class="news-viewport">
+                    <button class="news-nav prev" aria-label="Scroll left">‹</button>
+                    <div id="news-rail" class="news-rail"></div>
+                    <button class="news-nav next" aria-label="Scroll right">›</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Catalog Preview Section -->
+        <section id="catalog-preview" class="catalog-section">
+            <div class="container">
+                <h2 class="section-title">Our Collection</h2>
+                <div class="catalog-grid">
+                    <div class="catalog-item">
+                        <div class="product-placeholder has-image">
+                            <img src="https://images.unsplash.com/photo-1600753231295-90b5d5b87a5a?auto=format&fit=crop&w=1200&h=800&q=80" alt="Cannabis bud in hand">
+                        </div>
+                        <h3>Premium Strain 1</h3>
+                        <p>Indica Dominant</p>
+                    </div>
+                    <div class="catalog-item">
+                        <div class="product-placeholder has-image">
+                            <img src="https://images.unsplash.com/photo-1534347768767-8fe3fea1295e?auto=format&fit=crop&w=1200&h=800&q=80" alt="Green cannabis plant macro">
+                        </div>
+                        <h3>Premium Strain 2</h3>
+                        <p>Sativa Dominant</p>
+                    </div>
+                    <div class="catalog-item">
+                        <div class="product-placeholder has-image">
+                            <img src="https://images.unsplash.com/photo-1630627204934-ee42a8e9b9fb?auto=format&fit=crop&w=1200&h=800&q=80" alt="Dried cannabis leaves in glass jar">
+                        </div>
+                        <h3>Premium Strain 3</h3>
+                        <p>Hybrid Blend</p>
+                    </div>
+                </div>
+                <button id="catalog-btn" class="btn-primary catalog-btn">View Full Catalog</button>
+            </div>
+        </section>
+
+        <!-- Mission Section -->
+        <section id="mission" class="mission-section">
+            <div class="container">
+                <h2 class="section-title">Our Mission</h2>
+                <div class="mission-content">
+                    <p class="mission-text">
+                        At Heroica, we believe in the transformative power of premium cannabis. 
+                        Our mission is to provide responsibly sourced, laboratory-tested products 
+                        that elevate your experience while maintaining the highest standards of 
+                        quality and safety.
+                    </p>
+                    <p class="mission-text">
+                        We are committed to destigmatizing cannabis through education, 
+                        transparency, and exceptional customer service.
+                    </p>
+                </div>
+                <div class="mission-stats">
+                    <div class="stat-item">
+                        <div class="stat-number">100%</div>
+                        <div class="stat-label">Organic</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-number">24/7</div>
+                        <div class="stat-label">Support</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-number">500+</div>
+                        <div class="stat-label">Happy Clients</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-number">2025</div>
+                        <div class="stat-label">Established</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Contact Section -->
+        <section id="contact" class="contact-section">
+            <div class="container">
+                <h2 class="section-title">Contact Us</h2>
+                <div class="contact-info">
+                    <div class="contact-item">
+                        <div class="contact-icon">✉️</div>
+                        <h3>Email</h3>
+                        <p>info@heroica.com</p>
+                        <div class="contact-hours">Response within 24 hours</div>
+                    </div>
+                    <div class="contact-item">
+                        <div class="contact-icon">📞</div>
+                        <h3>Phone</h3>
+                        <p>+1 (555) 123-4567</p>
+                        <div class="contact-hours">Mon-Fri: 9AM-6PM PST</div>
+                    </div>
+                    <div class="contact-item">
+                        <div class="contact-icon">📍</div>
+                        <h3>Location</h3>
+                        <p>123 Cannabis Avenue<br>Los Angeles, CA 90001</p>
+                        <div class="contact-hours">Visit by appointment</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Footer -->
+        <footer class="footer">
+            <div class="container">
+                <p>&copy; 2025 Heroica. All rights reserved. Must be 18+ to purchase.</p>
+            </div>
+        </footer>
+    </div>
+
+    <script>
+        (function() {
+            const ARTICLES = [
+                {
+                    title: "Are ‘The Munchies’ Real? Cannabis, Science, Food And Flavor, Explained",
+                    source: "forbes",
+                    url: "https://www.forbes.com/sites/stephaniegravalese/2025/04/18/are-the-munchies-real-cannabis-science-food--flavor-explained/",
+                    date: "Apr 2025",
+                    img: "https://images.unsplash.com/photo-1600753231295-90b5d5b87a5a"
+                },
+                {
+                    title: "Weed Stocks Light Up After DEA Reclassification",
+                    source: "forbes",
+                    url: "https://www.forbes.com/sites/daniellechemtob/2024/05/01/forbes-daily-weed-stocks-light-up-after-dea-reclassification/",
+                    date: "May 2024",
+                    img: "https://images.unsplash.com/photo-1597266028950-1c782e8b23c2"
+                },
+                {
+                    title: "What You Aren’t Hearing About Marijuana’s Health Effects",
+                    source: "wsj",
+                    url: "https://www.wsj.com/opinion/what-you-arent-reading-about-marijuana-permanent-brain-damage-biden-schedule-iii-9660395e",
+                    date: "May 2024",
+                    img: "https://images.unsplash.com/photo-1617101814633-c8a6cfd159cc"
+                },
+                {
+                    title: "How Scotts Miracle-Gro's Weed Business Went Up in Smoke",
+                    source: "wsj",
+                    url: "https://www.wsj.com/podcasts/the-journal/how-scotts-miracle-gro-weed-business-went-up-in-smoke/f7c18708-d240-46d9-8f06-fef0795dab60",
+                    date: "Aug 2025",
+                    img: "https://images.unsplash.com/photo-1534347768767-8fe3fea1295e"
+                },
+                {
+                    title: "U.S. moves to reclassify marijuana as less dangerous drug",
+                    source: "reuters",
+                    url: "https://www.reuters.com/world/us/us-moves-reclassify-marijuana-less-dangerous-drug-2024-04-30/",
+                    date: "Apr 2024",
+                    img: "https://images.unsplash.com/photo-1573461160327-b450ce3d8e7f"
+                }
+            ];
+
+            function render(list) {
+                const rail = document.getElementById('news-rail');
+                if (!rail) return;
+                rail.innerHTML = list.map(a => `
+                    <a class=\"news-card\" href=\"${a.url}\" target=\"_blank\" rel=\"noopener\">\n                        <div class=\"news-bg\" style=\"background-image:url('${a.img}?auto=format&fit=crop&w=1200&h=800&q=80')\"></div>\n                        <div class=\"news-gradient\"></div>\n                        <div class=\"news-overlay\">\n                            <span class=\"news-source ${a.source}\">${a.source.toUpperCase()}</span>\n                            <h3 class=\"news-title\">${a.title}</h3>\n                            <div class=\"news-meta\">${a.date}</div>\n                        </div>\n                    </a>
+                `).join('');
+
+                // Reveal on view
+                const cards = rail.querySelectorAll('.news-card');
+                const io = new IntersectionObserver(entries => {
+                    entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
+                }, { threshold: 0.25 });
+                cards.forEach(c => io.observe(c));
+
+                // 3D tilt
+                cards.forEach(card => {
+                    card.addEventListener('mousemove', (e) => {
+                        const r = card.getBoundingClientRect();
+                        const px = (e.clientX - r.left) / r.width - 0.5;
+                        const py = (e.clientY - r.top) / r.height - 0.5;
+                        card.style.transform = `rotateX(${(-py*6)}deg) rotateY(${(px*8)}deg)`;
+                    });
+                    card.addEventListener('mouseleave', () => {
+                        card.style.transform = '';
+                    });
+                });
+            }
+
+            function initNews() {
+                const hasVerified = localStorage.getItem('ageVerified') === 'true';
+                const doMount = () => {
+                    render(ARTICLES);
+
+                    // Filters
+                    const chips = document.querySelectorAll('.news-chip');
+                    chips.forEach(ch => ch.addEventListener('click', () => {
+                        chips.forEach(c => c.classList.remove('selected'));
+                        ch.classList.add('selected');
+                        const src = ch.getAttribute('data-source') || '';
+                        const filtered = src ? ARTICLES.filter(a => a.source === src) : ARTICLES;
+                        render(filtered);
+                    }));
+
+                    // Nav
+                    const rail = document.getElementById('news-rail');
+                    const prev = document.querySelector('.news-nav.prev');
+                    const next = document.querySelector('.news-nav.next');
+                    if (prev && next && rail) {
+                        const step = () => Math.max(rail.clientWidth * 0.8, 300);
+                        prev.addEventListener('click', () => rail.scrollBy({ left: -step(), behavior: 'smooth' }));
+                        next.addEventListener('click', () => rail.scrollBy({ left: step(), behavior: 'smooth' }));
+                    }
+                };
+
+                if (hasVerified) doMount();
+                const yes = document.getElementById('age-yes');
+                if (yes) yes.addEventListener('click', () => setTimeout(doMount, 0));
+            }
+
+            document.addEventListener('DOMContentLoaded', initNews);
+        })();
+    </script>
+    <script src="script.js"></script>
+</body>
+</html>
